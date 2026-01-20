@@ -245,7 +245,7 @@ public final class ParametersWindow extends JDialog {
 
         // Buttons section
         final var buttonsPanel = new JPanel(new BorderLayout(10, 0));
-        var saveButton = new JButton("Create Script File...");
+        var saveButton = new JButton("Create configuration file...");
         var startButton = new JButton("Merge");
 
         saveButton.addActionListener(event -> onSaveClicked());
