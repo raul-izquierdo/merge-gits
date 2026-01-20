@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Corrected button label from "Create Script file..." to "Create configuration file..." in the GUI for clarity.
 
+### Added
+
+- Warning message when any of the specificed repositories has more than one branch, informing the user that only the default branch will be processed.
+
+### Removed
+
+- Repositories no longer need to have only one branch.
+
+
 
 ## [1.0.0] - 2026-01-17
 

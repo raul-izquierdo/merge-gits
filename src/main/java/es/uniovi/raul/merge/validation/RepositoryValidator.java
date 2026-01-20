@@ -112,10 +112,6 @@ public final class RepositoryValidator {
 
         if (!hasCommits(path))
             errors.add(label + " has no commits (HEAD is undefined): " + pathString);
-
-        var branchCount = countBranches(path);
-        if (branchCount > 1)
-            errors.add(label + " has " + branchCount + " branches. Only repositories with a single branch are allowed");
     }
 
     private static void validateCommitMessage(String message, String label, ArrayList<String> errors) {
@@ -152,33 +148,6 @@ public final class RepositoryValidator {
             }
         } catch (IOException exception) {
             return false;
-        }
-    }
-
-    /**
-     * Counts the number of branches in the repository.
-     *
-     * @param repositoryPath the path to check
-     * @return the number of branches, or 0 if an error occurs
-     */
-    private static int countBranches(Path repositoryPath) {
-        var gitDir = repositoryPath.resolve(".git").toFile();
-        if (!gitDir.exists() || !gitDir.isDirectory())
-            return 0;
-
-        try {
-            var repository = new FileRepositoryBuilder()
-                    .setGitDir(gitDir)
-                    .build();
-
-            try {
-                var refs = repository.getRefDatabase().getRefsByPrefix("refs/heads/");
-                return refs.size();
-            } finally {
-                repository.close();
-            }
-        } catch (IOException exception) {
-            return 0;
         }
     }
 

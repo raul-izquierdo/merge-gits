@@ -183,4 +183,49 @@ final class GitManagerTest {
         assertTrue(progressMessages.size() > 0);
     }
 
+    @Test
+    void listBranchesReturnsSingleBranch(@TempDir Path tempDir) throws Exception {
+        var files = Map.of("file.txt", "content");
+        GitTestHelper.createTestRepository(tempDir, files);
+
+        var branches = GitManager.listBranches(tempDir);
+
+        assertNotNull(branches);
+        assertEquals(1, branches.size());
+        assertTrue(branches.contains("master") || branches.contains("main"));
+    }
+
+    @Test
+    void listBranchesReturnsMultipleBranches(@TempDir Path tempDir) throws Exception {
+        GitTestHelper.createTestRepositoryWithMultipleBranches(tempDir);
+
+        var branches = GitManager.listBranches(tempDir);
+
+        assertNotNull(branches);
+        assertEquals(2, branches.size());
+        assertTrue(branches.contains("master") || branches.contains("main"));
+        assertTrue(branches.contains("branch2"));
+    }
+
+    @Test
+    void listBranchesReturnsSortedList(@TempDir Path tempDir) throws Exception {
+        GitTestHelper.createTestRepositoryWithMultipleBranches(tempDir);
+
+        var branches = GitManager.listBranches(tempDir);
+
+        assertNotNull(branches);
+        // Verify it's sorted
+        var sortedBranches = new java.util.ArrayList<>(branches);
+        java.util.Collections.sort(sortedBranches);
+        assertEquals(sortedBranches, branches);
+    }
+
+    @Test
+    void listBranchesWithNonExistentPathReturnsEmptyList() {
+        var branches = GitManager.listBranches(Path.of("/non/existent/path"));
+
+        assertNotNull(branches);
+        assertTrue(branches.isEmpty());
+    }
+
 }

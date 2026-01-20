@@ -117,6 +117,36 @@ public final class GitManager {
     }
 
     /**
+     * Lists all branch names in the repository.
+     *
+     * @param repositoryPath the path to the repository
+     * @return list of branch names, or empty list if error occurs
+     */
+    public static List<String> listBranches(Path repositoryPath) {
+        var gitDir = repositoryPath.resolve(".git").toFile();
+        if (!gitDir.exists() || !gitDir.isDirectory())
+            return List.of();
+
+        try {
+            var repository = new FileRepositoryBuilder()
+                    .setGitDir(gitDir)
+                    .build();
+
+            try {
+                var refs = repository.getRefDatabase().getRefsByPrefix("refs/heads/");
+                return refs.stream()
+                        .map(ref -> ref.getName().replace("refs/heads/", ""))
+                        .sorted()
+                        .toList();
+            } finally {
+                repository.close();
+            }
+        } catch (IOException exception) {
+            return List.of();
+        }
+    }
+
+    /**
      * Resets an existing repository and creates a single initial commit.
      * The repository is reset to an orphan state, removing all previous history.
      *
