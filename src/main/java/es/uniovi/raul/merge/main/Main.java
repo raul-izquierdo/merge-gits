@@ -59,7 +59,7 @@ public class Main {
 
         // If no arguments provided, try loading config file from current directory
         var currentDirectory = Path.of(System.getProperty("user.dir"));
-        var configurationFile = loadConfiguration(currentDirectory, DEFAULT_COMMIT_MESSAGE, CONFIG_FILENAME);
+        var configurationFile = loadConfiguration(currentDirectory, CONFIG_FILENAME);
         if (configurationFile.isPresent()) {
             System.out.println("✓ Using configuration from " + CONFIG_FILENAME);
             return configurationFile;

@@ -47,7 +47,6 @@ final class ConfigurationFileManagerTest {
     void loadConfigurationReturnsEmptyWhenFileDoesNotExist(@TempDir Path tempDir) {
         var result = ConfigurationFileManager.loadConfiguration(
                 tempDir,
-                "default message",
                 TEST_CONFIG_FILENAME);
 
         assertTrue(result.isEmpty());
@@ -64,14 +63,13 @@ final class ConfigurationFileManagerTest {
 
         var result = ConfigurationFileManager.loadConfiguration(
                 tempDir,
-                "default",
                 TEST_CONFIG_FILENAME);
 
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void loadConfigurationUsesDefaultMessageWhenNotInFile(@TempDir Path tempDir) throws Exception {
+    void loadConfigurationReturnsEmptyWhenMissingMessageKey(@TempDir Path tempDir) throws Exception {
         var configPath = tempDir.resolve(TEST_CONFIG_FILENAME);
         var properties = new java.util.Properties();
         properties.setProperty(ConfigurationFileManager.INITIAL_REPO_KEY, "/path/to/initial");
@@ -81,13 +79,9 @@ final class ConfigurationFileManagerTest {
 
         var result = ConfigurationFileManager.loadConfiguration(
                 tempDir,
-                "default message",
                 TEST_CONFIG_FILENAME);
 
-        if (result.isPresent()) {
-            var args = result.get();
-            assertEquals("default message", args.initialCommitMessage);
-        }
+        assertTrue(result.isEmpty());
     }
 
     @Test
@@ -102,7 +96,6 @@ final class ConfigurationFileManagerTest {
 
         var result = ConfigurationFileManager.loadConfiguration(
                 tempDir,
-                "default",
                 TEST_CONFIG_FILENAME);
 
         if (result.isPresent()) {
@@ -125,7 +118,6 @@ final class ConfigurationFileManagerTest {
         // Empty message causes validation to fail, returns empty
         var result = ConfigurationFileManager.loadConfiguration(
                 tempDir,
-                "default",
                 TEST_CONFIG_FILENAME);
 
         assertTrue(result.isEmpty());
@@ -152,7 +144,6 @@ final class ConfigurationFileManagerTest {
         // Attempt to load from directory that will be deleted
         var result = ConfigurationFileManager.loadConfiguration(
                 tempDir,
-                "default",
                 "../../../invalid/path/merge-gits.properties");
 
         assertTrue(result.isEmpty());

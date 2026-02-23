@@ -20,7 +20,6 @@ public class ConfigurationFileManager {
 
     /**
      * Saves configuration in the specified directory.
-     * Returns whether the user should be prompted about adding to .gitignore.
      *
     * @param workingDirectory the directory where the properties file should be saved (solution repository)
     * @param initialRepository path to the initial repository
@@ -53,15 +52,15 @@ public class ConfigurationFileManager {
     * Loads configuration from the specified directory.
     *
     * @param workingDirectory the directory where the properties file should be loaded from (solution repository)
-    * @param defaultMessage the default message if not found in properties
     * @return Optional containing Arguments if configuration exists and is valid, empty otherwise
     */
-    public static Optional<Arguments> loadConfiguration(Path workingDirectory, String defaultMessage,
-            String configFilename) {
+    public static Optional<Arguments> loadConfiguration(Path workingDirectory, String configFilename) {
         try {
             Path configPath = workingDirectory.resolve(configFilename);
-            if (!Files.exists(configPath))
+            if (!Files.exists(configPath)) {
+                System.err.printf("%n[Configuration file %s not found in %s]%n", configFilename, workingDirectory);
                 return Optional.empty();
+            }
 
             Properties properties = new Properties();
             try (var input = Files.newInputStream(configPath)) {
@@ -69,10 +68,13 @@ public class ConfigurationFileManager {
             }
 
             String initialRepo = properties.getProperty(INITIAL_REPO_KEY);
-            String message = properties.getProperty(MESSAGE_KEY, defaultMessage);
+            String message = properties.getProperty(MESSAGE_KEY);
 
-            if (initialRepo == null)
+            if (initialRepo == null || message == null) {
+                System.err.printf("%n[Configuration file %s is missing required keys. Expected keys: '%s', '%s']%n",
+                        configFilename, INITIAL_REPO_KEY, MESSAGE_KEY);
                 return Optional.empty();
+            }
 
             var arguments = new Arguments(initialRepo, workingDirectory.toString(), message);
 
@@ -88,7 +90,6 @@ public class ConfigurationFileManager {
             return Optional.of(arguments);
 
         } catch (IOException | IllegalArgumentException e) {
-            // IOException: file read error; IllegalArgumentException: validation error (e.g., empty message)
             return Optional.empty();
         }
     }
