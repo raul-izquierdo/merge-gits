@@ -53,6 +53,7 @@ public class GitIgnoreManager {
             }
 
             return true;
+
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null,
                     "Error updating .gitignore: " + e.getMessage(),
