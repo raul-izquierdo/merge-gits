@@ -69,7 +69,7 @@ final class GitManagerTest {
         var files = Map.of("file.txt", "content");
         GitTestHelper.createTestRepository(tempDir, files);
 
-        var branchName = GitManager.readBranchName(tempDir);
+        var branchName = GitManager.getCurrentBranchName(tempDir);
 
         assertNotNull(branchName);
         assertFalse(branchName.isEmpty());

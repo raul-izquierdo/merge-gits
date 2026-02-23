@@ -51,6 +51,7 @@ public final class ArgumentsParser {
                 return Optional.empty();
             }
 
+            // If solution repository path is not provided, use current directory
             if (arguments.solutionRepositoryPath == null)
                 arguments.solutionRepositoryPath = Paths.get("").toAbsolutePath().toString();
 

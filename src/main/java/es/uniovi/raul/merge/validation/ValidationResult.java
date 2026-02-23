@@ -9,6 +9,8 @@ import java.util.List;
 /**
  * Result of validating repository paths and parameters.
  *
+ * This class is just used as the return type of the validation method, and is not intended to be used outside of that context.
+ *
  * @param valid  whether the validation passed
  * @param errors list of error messages (empty if valid)
  */

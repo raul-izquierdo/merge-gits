@@ -46,36 +46,28 @@ public class Main {
         }
     }
 
+    /**
+     * Gets arguments in this order of priority:
+     * 1. Command-line arguments
+     * 2. Configuration file in current directory
+     * 3. GUI input
+     */
     private static Optional<Arguments> getArguments(String[] args) {
 
-        Arguments arguments;
-        Optional<Arguments> empty = Optional.empty();
-        if (args.length == 0) {
-            var workingDir = Path.of(System.getProperty("user.dir"));
-            var optionalConfig = loadConfiguration(workingDir, DEFAULT_COMMIT_MESSAGE, CONFIG_FILENAME);
+        // Arguments have priority over config file and GUI
+        if (args.length != 0)
+            return ArgumentsParser.parse(args);
 
-            if (optionalConfig.isPresent()) {
-                System.out.println("✓ Using configuration from " + CONFIG_FILENAME);
-                arguments = optionalConfig.get();
-
-            } else {
-                // Fall back to GUI if no config file found
-                arguments = openWindow(DEFAULT_COMMIT_MESSAGE, CONFIG_FILENAME);
-                if (arguments == null)
-                    return empty;
-            }
-
-        } else {
-            var optionalArguments = ArgumentsParser.parse(args);
-            if (optionalArguments.isEmpty())
-                return empty;
-            arguments = optionalArguments.get();
+        // If no arguments provided, try loading config file from current directory
+        var currentDirectory = Path.of(System.getProperty("user.dir"));
+        var configurationFile = loadConfiguration(currentDirectory, DEFAULT_COMMIT_MESSAGE, CONFIG_FILENAME);
+        if (configurationFile.isPresent()) {
+            System.out.println("✓ Using configuration from " + CONFIG_FILENAME);
+            return configurationFile;
         }
-        return Optional.of(arguments);
-    }
 
-    private static Arguments openWindow(String defaultInitialMessage, String configFilename) {
-        var dialog = new ParametersWindow(defaultInitialMessage, configFilename);
+        // Fall back to GUI if no config file found
+        var dialog = new ParametersWindow(DEFAULT_COMMIT_MESSAGE, CONFIG_FILENAME);
         dialog.setVisible(true); // Blocks until dispose() is called
         return dialog.getArguments();
     }
@@ -94,8 +86,8 @@ public class Main {
             var solutionPath = Path.of(arguments.solutionRepositoryPath);
 
             // Get current branches
-            var initialBranch = GitManager.readBranchName(initialPath);
-            var solutionBranch = GitManager.readBranchName(solutionPath);
+            var initialBranch = GitManager.getCurrentBranchName(initialPath);
+            var solutionBranch = GitManager.getCurrentBranchName(solutionPath);
 
             // Get folder names (not full path)
             var initialFolder = initialPath.getFileName().toString();

@@ -33,7 +33,7 @@ public class RepositoriesMerger {
         Debug.notNull(initialPath, solutionPath, initialMessage, progressReporter);
 
         progressReporter.accept("Reading solution repository branch name...");
-        final var branchName = GitManager.readBranchName(solutionPath);
+        final var branchName = GitManager.getCurrentBranchName(solutionPath);
 
         progressReporter.accept("Reading initial repository files...");
         final var initialFiles = GitManager.readFilesFromHead(initialPath);

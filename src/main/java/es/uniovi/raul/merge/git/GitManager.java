@@ -100,7 +100,7 @@ public final class GitManager {
      * @return the branch name
      * @throws IOException if an error occurs or repository has no branch
      */
-    public static String readBranchName(Path repositoryPath) throws IOException {
+    public static String getCurrentBranchName(Path repositoryPath) throws IOException {
         var gitDir = repositoryPath.resolve(".git").toFile();
         var repository = new FileRepositoryBuilder()
                 .setGitDir(gitDir)

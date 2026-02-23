@@ -6,6 +6,7 @@ import static javax.swing.JOptionPane.*;
 
 import java.awt.*;
 import java.nio.file.Path;
+import java.util.Optional;
 
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
@@ -42,12 +43,11 @@ public final class ParametersWindow extends JDialog {
 
     /**
     * Returns the validated arguments collected from the dialog.
-    * Returns null if dialog was closed without valid parameters.
     *
-    * @return the validated Arguments or null
+    * @return an Optional containing the validated Arguments, or empty if dialog was closed without valid parameters
     */
-    public Arguments getArguments() {
-        return resultArguments;
+    public Optional<Arguments> getArguments() {
+        return Optional.ofNullable(resultArguments);
     }
 
     //# ------------------------------------------------------------------

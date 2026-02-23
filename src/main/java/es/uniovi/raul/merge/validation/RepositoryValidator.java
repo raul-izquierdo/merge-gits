@@ -10,13 +10,16 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * Validates repository paths and commit messages.
- * Checks that paths exist, contain valid Git repositories, and have commits.
+ * Validates repository inputs used by the merge process.
+ * Ensures repository paths exist, point to directories with a .git folder,
+ * contain at least one commit, and that the commit message is non-empty
+ * and single-line.
  */
 public final class RepositoryValidator {
 
     /**
-     * Validates the arguments.
+     * Validates CLI arguments by checking both repository paths and the
+     * initial commit message derived from the provided arguments.
      *
      * @param arguments the arguments to validate
      * @return a validation result
@@ -29,11 +32,14 @@ public final class RepositoryValidator {
     }
 
     /**
-     * Validates the initial and solution repository paths along with commit message.
+     * Validates two repository paths and a commit message.
+     * Checks each path is non-empty, exists, is a directory, contains a
+     * .git directory, and has at least one commit; also checks the paths are
+     * different, and that the commit message is non-empty and single-line.
      *
-     * @param initialPath          the path to the initial repository
-     * @param solutionPath         the path to the solution repository
-     * @param initialMessage       the initial commit message
+     * @param initialPath    the path to the initial repository
+     * @param solutionPath   the path to the solution repository
+     * @param initialMessage the initial commit message
      * @return a validation result
      */
     public static ValidationResult validate(String initialPath, String solutionPath, String initialMessage) {
@@ -60,6 +66,8 @@ public final class RepositoryValidator {
 
     /**
      * Validates a single repository path.
+     * Checks the path is non-empty, exists, is a directory, contains a
+     * .git directory, and has at least one commit.
      *
      * @param pathString the path to validate
      * @param label      a label for error messages
@@ -74,7 +82,9 @@ public final class RepositoryValidator {
     }
 
     /**
-     * Validates a single repository path.
+     * Validates a single repository path and appends any errors.
+     * Checks the path is non-empty, exists, is a directory, contains a
+     * .git directory, and has at least one commit.
      *
      * @param pathString the path to validate
      * @param label      a label for error messages
@@ -125,10 +135,11 @@ public final class RepositoryValidator {
     }
 
     /**
-     * Checks if the specified path contains a valid Git repository with at least one commit.
+     * Checks whether the repository has at least one commit by resolving HEAD
+     * in the .git directory for the provided path.
      *
      * @param repositoryPath the path to check
-     * @return true if the path contains a valid repository with commits
+     * @return true if HEAD can be resolved for the repository
      */
     private static boolean hasCommits(Path repositoryPath) {
         var gitDir = repositoryPath.resolve(".git").toFile();
