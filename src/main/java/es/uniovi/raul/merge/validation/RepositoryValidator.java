@@ -10,16 +10,14 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * Validates repository inputs used by the merge process.
- * Ensures repository paths exist, point to directories with a .git folder,
- * contain at least one commit, and that the commit message is non-empty
- * and single-line.
+ * Validates inputs used by the merge process.
  */
 public final class RepositoryValidator {
 
     /**
-     * Validates CLI arguments by checking both repository paths and the
-     * initial commit message derived from the provided arguments.
+     * Validates CLI arguments by checking both repository paths and the initial commit message.
+     *
+     * It is a shorthand for {@link #validate(String, String, String)} that extracts the relevant fields from the arguments object.
      *
      * @param arguments the arguments to validate
      * @return a validation result
@@ -27,15 +25,17 @@ public final class RepositoryValidator {
     public static ValidationResult validate(Arguments arguments) {
         Debug.notNull(arguments, "arguments");
 
-        return validate(arguments.initialRepositoryPath, arguments.solutionRepositoryPath,
+        return validate(arguments.initialRepositoryPath,
+                arguments.solutionRepositoryPath,
                 arguments.initialCommitMessage);
     }
 
     /**
-     * Validates two repository paths and a commit message.
-     * Checks each path is non-empty, exists, is a directory, contains a
-     * .git directory, and has at least one commit; also checks the paths are
-     * different, and that the commit message is non-empty and single-line.
+     * Validates CLI arguments by checking both repository paths and the initial commit message.
+     * <p>
+     * The repository paths are validated by checking they exist, contain a .git directory, and have at least one commit. It also checks the paths are different.
+     * <p>
+     * The commit message is validated by checking it is non-empty and single-line.
      *
      * @param initialPath    the path to the initial repository
      * @param solutionPath   the path to the solution repository
@@ -65,9 +65,7 @@ public final class RepositoryValidator {
     }
 
     /**
-     * Validates a single repository path.
-     * Checks the path is non-empty, exists, is a directory, contains a
-     * .git directory, and has at least one commit.
+     * Checks the path exists, is a directory, contains a '.git' directory, and has at least one commit.
      *
      * @param pathString the path to validate
      * @param label      a label for error messages
@@ -82,9 +80,7 @@ public final class RepositoryValidator {
     }
 
     /**
-     * Validates a single repository path and appends any errors.
-     * Checks the path is non-empty, exists, is a directory, contains a
-     * .git directory, and has at least one commit.
+     * Checks the repository path exists, is a directory, contains a '.git' directory, and has at least one commit.
      *
      * @param pathString the path to validate
      * @param label      a label for error messages
@@ -124,6 +120,7 @@ public final class RepositoryValidator {
             errors.add(label + " has no commits (HEAD is undefined): " + pathString);
     }
 
+    // Validates a commit message by checking it is non-empty and does not contain newlines.
     private static void validateCommitMessage(String message, String label, ArrayList<String> errors) {
         if (message == null || message.isBlank()) {
             errors.add(label + " cannot be empty");
@@ -134,13 +131,7 @@ public final class RepositoryValidator {
             errors.add(label + " cannot contain newlines");
     }
 
-    /**
-     * Checks whether the repository has at least one commit by resolving HEAD
-     * in the .git directory for the provided path.
-     *
-     * @param repositoryPath the path to check
-     * @return true if HEAD can be resolved for the repository
-     */
+    // Checks whether the repository has at least one commit
     private static boolean hasCommits(Path repositoryPath) {
         var gitDir = repositoryPath.resolve(".git").toFile();
         if (!gitDir.exists() || !gitDir.isDirectory())
