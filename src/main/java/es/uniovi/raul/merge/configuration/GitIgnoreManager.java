@@ -30,9 +30,7 @@ public class GitIgnoreManager {
     }
 
     /**
-     * Adds the configuration file to .gitignore file in the solution directory.
-     * Creates .gitignore if it doesn't exist.
-     * Ensures proper newline handling.
+     * Adds the configuration file to .gitignore file in the solution directory (creates .gitignore if it doesn't exist).
      *
      * @param solutionDirectory the solution directory containing .gitignore
      * @return true if successfully added or already present
