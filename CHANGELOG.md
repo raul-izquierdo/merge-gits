@@ -5,11 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1](https://github.com/raul-izquierdo/merge-gits/compare/v1.1.0...v1.1.1) - 2026/02/23
+
+### Fixed
+
+- fix: Print errors in ConfigurationFileManager
+
 ## [1.1.0] - 2026-01-20
 
 ### Fixed
 
-- Corrected button label from "Create Script file..." to "Create configuration file..." in the GUI for clarity.
+- When errors in configuration file were detected, the program would not print them and would exit. Now, it prints the errors before exiting.
 
 ### Added
 
