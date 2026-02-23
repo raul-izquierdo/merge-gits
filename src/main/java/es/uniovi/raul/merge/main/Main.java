@@ -22,13 +22,12 @@ public class Main {
     public static void main(String[] args) {
 
         var optionalArguments = getArguments(args);
-
         if (optionalArguments.isEmpty())
             System.exit(1);
 
         Arguments arguments = optionalArguments.get();
 
-        if (!checkBranches(arguments, System.out::println))
+        if (!confirmBranchesToUse(arguments, System.out::println))
             System.exit(1);
 
         try {
@@ -74,13 +73,14 @@ public class Main {
 
     /**
      * Checks and displays branch information for both repositories.
+     * <p>
      * Warns user if multiple branches exist and asks for confirmation.
      *
      * @param arguments the arguments containing repository paths
      * @param reporter  consumer to report progress messages
      * @return true if should proceed, false if user chose to abort
      */
-    private static boolean checkBranches(Arguments arguments, Consumer<String> reporter) {
+    private static boolean confirmBranchesToUse(Arguments arguments, Consumer<String> reporter) {
         try {
             var initialPath = Path.of(arguments.initialRepositoryPath);
             var solutionPath = Path.of(arguments.solutionRepositoryPath);
