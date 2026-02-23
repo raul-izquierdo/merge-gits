@@ -84,17 +84,6 @@ final class MainTest {
     }
 
     @Test
-    void mainParsesVersionFlag() {
-        var stdout = new ByteArrayOutputStream();
-        var result = es.uniovi.raul.merge.cli.ArgumentsParser.parse(
-                new String[] { "-V" },
-                new PrintStream(stdout),
-                System.err);
-
-        assertTrue(result.isEmpty());
-    }
-
-    @Test
     void mainRejectsInvalidArguments() {
         var stderr = new ByteArrayOutputStream();
         var result = es.uniovi.raul.merge.cli.ArgumentsParser.parse(

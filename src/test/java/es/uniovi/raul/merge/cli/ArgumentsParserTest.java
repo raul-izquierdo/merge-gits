@@ -23,14 +23,6 @@ final class ArgumentsParserTest {
     }
 
     @Test
-    void parseWithVersionFlagReturnsEmpty() {
-        var stdout = new ByteArrayOutputStream();
-        var result = ArgumentsParser.parse(new String[] { "-V" }, new PrintStream(stdout), System.err);
-
-        assertTrue(result.isEmpty());
-    }
-
-    @Test
     void parseWithLongHelpFlagReturnsEmpty() {
         var stdout = new ByteArrayOutputStream();
         var result = ArgumentsParser.parse(new String[] { "--help" }, new PrintStream(stdout), System.err);

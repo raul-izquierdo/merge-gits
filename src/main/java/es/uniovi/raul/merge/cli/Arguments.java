@@ -4,7 +4,7 @@ import picocli.CommandLine.*;
 
 // CHECKSTYLE:OFF
 
-@Command(name = "merge-gits", version = "1.1.0", showDefaultValues = true, mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = Messages.DESCRIPTION, footer = Messages.CREDITS)
+@Command(name = "merge-gits", showDefaultValues = true, mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = Messages.DESCRIPTION, footer = Messages.CREDITS, versionProvider = PomVersionReader.class)
 public class Arguments {
 
     public static final String DEFAULT_COMMIT_MESSAGE = "initial code";
@@ -45,4 +45,10 @@ class Messages {
             Raúl Izquierdo Castanedo (raul@uniovi.es)
             """;
 
+}
+
+class PomVersionReader implements IVersionProvider {
+    public String[] getVersion() throws Exception {
+        return new String[] { Arguments.class.getPackage().getImplementationVersion() };
+    }
 }
