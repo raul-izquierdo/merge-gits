@@ -76,12 +76,17 @@ public class ConfigurationFileManager {
 
             var arguments = new Arguments(initialRepo, workingDirectory.toString(), message);
 
-            // Validate the loaded arguments
             ValidationResult validationResult = RepositoryValidator.validate(arguments);
-            if (!validationResult.valid())
+            if (!validationResult.valid()) {
+                System.err.println("\n[Errors in configuration file " + configFilename + ":]");
+                for (var error : validationResult.errors())
+                    System.err.println("  - " + error);
+                System.err.println();
                 return Optional.empty();
+            }
 
             return Optional.of(arguments);
+
         } catch (IOException | IllegalArgumentException e) {
             // IOException: file read error; IllegalArgumentException: validation error (e.g., empty message)
             return Optional.empty();

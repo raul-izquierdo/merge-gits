@@ -58,7 +58,7 @@ public final class ArgumentsParser {
             var validationResult = RepositoryValidator.validate(arguments);
 
             if (!validationResult.valid()) {
-                err.println("\n[Validation Error]");
+                err.println("\n[Errors in command-line arguments:]");
                 for (var error : validationResult.errors())
                     err.println("  - " + error);
                 err.println();
