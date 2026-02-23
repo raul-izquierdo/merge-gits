@@ -1,5 +1,6 @@
 package es.uniovi.raul.merge.gui;
 
+import static es.uniovi.raul.merge.configuration.ConfigurationFileManager.*;
 import static es.uniovi.raul.merge.configuration.GitIgnoreManager.*;
 import static es.uniovi.raul.merge.git.GitManager.*;
 import static javax.swing.JOptionPane.*;
@@ -12,7 +13,6 @@ import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 
 import es.uniovi.raul.merge.cli.Arguments;
-import es.uniovi.raul.merge.configuration.*;
 import es.uniovi.raul.merge.validation.RepositoryValidator;
 
 /**
@@ -54,10 +54,8 @@ public final class ParametersWindow extends JDialog {
     //# Event Handlers
     //# ------------------------------------------------------------------
 
-    /**
-     * Handles the start button click.
-     */
     private void onStartMergeClicked() {
+
         var arguments = new Arguments(
                 initialPathField.getText(),
                 solutionPathField.getText(),
@@ -75,13 +73,10 @@ public final class ParametersWindow extends JDialog {
         dispose();
     }
 
-    /**
-     * Handles the save command button click.
-     */
     private void onSaveConfigurationClicked() {
-        var solutionPath = solutionPathField.getText();
 
         // Validate solution repository path
+        var solutionPath = solutionPathField.getText();
         var solutionValidation = RepositoryValidator.validateRepositoryPath(solutionPath, "Solution repository");
         if (!solutionValidation.valid()) {
             var errorMessage = String.join("\n", solutionValidation.errors());
@@ -95,7 +90,7 @@ public final class ParametersWindow extends JDialog {
         if (!handleGitignore(solutionDir))
             return;
 
-        if (!ConfigurationFileManager.saveConfiguration(solutionDir, initialPathField.getText(),
+        if (!saveConfiguration(solutionDir, initialPathField.getText(),
                 initialMessageField.getText(), configFilename))
             return;
 
@@ -112,6 +107,22 @@ public final class ParametersWindow extends JDialog {
 
         showMessageDialog(this, message, "Success", INFORMATION_MESSAGE);
     }
+
+    private void onBrowseRepoFolderClicked(JTextField targetField) {
+        var chooser = new JFileChooser();
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+
+        if (!targetField.getText().isBlank())
+            chooser.setCurrentDirectory(new java.io.File(targetField.getText()));
+
+        var result = chooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION)
+            targetField.setText(chooser.getSelectedFile().getAbsolutePath());
+    }
+
+    //# ------------------------------------------------------------------
+    //# Auxiliary methods used in event handlers
+    //# ------------------------------------------------------------------
 
     /**
      * Handles .gitignore operations: checks if needed, prompts user, and stages the file.
@@ -157,23 +168,6 @@ public final class ParametersWindow extends JDialog {
                 null,
                 new String[] { "Yes", "No", "Cancel" },
                 "Yes");
-    }
-
-    /**
-    * Handles the browse button click.
-    *
-    * @param targetField the text field to update
-    */
-    private void onBrowseRepoFolderClicked(JTextField targetField) {
-        var chooser = new JFileChooser();
-        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-
-        if (!targetField.getText().isBlank())
-            chooser.setCurrentDirectory(new java.io.File(targetField.getText()));
-
-        var result = chooser.showOpenDialog(this);
-        if (result == JFileChooser.APPROVE_OPTION)
-            targetField.setText(chooser.getSelectedFile().getAbsolutePath());
     }
 
     //# ------------------------------------------------------------------
