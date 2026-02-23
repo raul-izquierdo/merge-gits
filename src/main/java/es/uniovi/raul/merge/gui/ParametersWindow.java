@@ -57,7 +57,7 @@ public final class ParametersWindow extends JDialog {
     /**
      * Handles the start button click.
      */
-    private void onStartClicked() {
+    private void onStartMergeClicked() {
         var arguments = new Arguments(
                 initialPathField.getText(),
                 solutionPathField.getText(),
@@ -78,7 +78,7 @@ public final class ParametersWindow extends JDialog {
     /**
      * Handles the save command button click.
      */
-    private void onSaveClicked() {
+    private void onSaveConfigurationClicked() {
         var solutionPath = solutionPathField.getText();
 
         // Validate solution repository path
@@ -164,7 +164,7 @@ public final class ParametersWindow extends JDialog {
     *
     * @param targetField the text field to update
     */
-    private void onBrowseClicked(JTextField targetField) {
+    private void onBrowseRepoFolderClicked(JTextField targetField) {
         var chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
@@ -248,8 +248,8 @@ public final class ParametersWindow extends JDialog {
         var saveButton = new JButton("Create configuration file...");
         var startButton = new JButton("Merge");
 
-        saveButton.addActionListener(event -> onSaveClicked());
-        startButton.addActionListener(event -> onStartClicked());
+        saveButton.addActionListener(event -> onSaveConfigurationClicked());
+        startButton.addActionListener(event -> onStartMergeClicked());
 
         buttonsPanel.add(saveButton, BorderLayout.WEST);
         buttonsPanel.add(startButton, BorderLayout.EAST);
@@ -291,7 +291,7 @@ public final class ParametersWindow extends JDialog {
 
         var browseButton = new JButton("Browse");
         browseButton.setMaximumSize(new Dimension(80, 25));
-        browseButton.addActionListener(event -> onBrowseClicked(textField));
+        browseButton.addActionListener(event -> onBrowseRepoFolderClicked(textField));
         panel.add(browseButton);
 
         return panel;
