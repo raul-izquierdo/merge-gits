@@ -123,6 +123,7 @@ public class Main {
      */
     private static boolean warnIfMultipleBranches(Path repositoryPath, String folderName, String repoType,
             Consumer<String> reporter) {
+
         var branches = GitManager.listBranches(repositoryPath);
         if (branches.size() > 1) {
             reporter.accept("WARNING: The " + repoType + " repository \"" + folderName + "\" has "

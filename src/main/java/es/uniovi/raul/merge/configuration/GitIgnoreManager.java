@@ -17,6 +17,7 @@ public class GitIgnoreManager {
      * @return true if configuration filename is in .gitignore
      */
     public static boolean isInGitignore(Path solutionDirectory, String configFilename) {
+
         try {
             Path gitignorePath = solutionDirectory.resolve(".gitignore");
             if (!Files.exists(gitignorePath))
@@ -24,6 +25,7 @@ public class GitIgnoreManager {
 
             String content = Files.readString(gitignorePath);
             return content.contains(configFilename);
+
         } catch (IOException e) {
             return false;
         }
@@ -36,6 +38,7 @@ public class GitIgnoreManager {
      * @return true if successfully added or already present
      */
     public static boolean addToGitignore(Path solutionDirectory, String configFilename) {
+
         try {
             Path gitignorePath = solutionDirectory.resolve(".gitignore");
 
@@ -46,6 +49,7 @@ public class GitIgnoreManager {
 
                 String newContent = configFilename + "\n\n" + content;
                 Files.writeString(gitignorePath, newContent);
+
             } else {
                 Files.writeString(gitignorePath, configFilename + "\n\n");
             }

@@ -55,11 +55,11 @@ public final class ArgumentsParser {
             if (arguments.solutionRepositoryPath == null)
                 arguments.solutionRepositoryPath = Paths.get("").toAbsolutePath().toString();
 
-            var validationResult = RepositoryValidator.validate(arguments);
+            var errors = RepositoryValidator.validate(arguments);
 
-            if (!validationResult.valid()) {
+            if (!errors.isEmpty()) {
                 err.println("\n[Errors in command-line arguments:]");
-                for (var error : validationResult.errors())
+                for (var error : errors)
                     err.println("  - " + error);
                 err.println();
                 return Optional.empty();

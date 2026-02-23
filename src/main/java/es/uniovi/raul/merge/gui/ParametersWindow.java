@@ -61,10 +61,10 @@ public final class ParametersWindow extends JDialog {
                 solutionPathField.getText(),
                 initialMessageField.getText());
 
-        var validationResult = RepositoryValidator.validate(arguments);
+        var errors = RepositoryValidator.validate(arguments);
 
-        if (!validationResult.valid()) {
-            var errorMessage = String.join("\n", validationResult.errors());
+        if (!errors.isEmpty()) {
+            var errorMessage = String.join("\n", errors);
             showMessageDialog(this, errorMessage, "Validation Error", ERROR_MESSAGE);
             return;
         }
@@ -77,9 +77,9 @@ public final class ParametersWindow extends JDialog {
 
         // Validate solution repository path
         var solutionPath = solutionPathField.getText();
-        var solutionValidation = RepositoryValidator.validateRepositoryPath(solutionPath, "Solution repository");
-        if (!solutionValidation.valid()) {
-            var errorMessage = String.join("\n", solutionValidation.errors());
+        var errors = RepositoryValidator.validateRepository(solutionPath, "Solution repository");
+        if (!errors.isEmpty()) {
+            var errorMessage = String.join("\n", errors);
             showMessageDialog(this, errorMessage, "Validation Error", ERROR_MESSAGE);
             return;
         }

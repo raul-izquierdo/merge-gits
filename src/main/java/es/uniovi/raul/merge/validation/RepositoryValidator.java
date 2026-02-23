@@ -1,13 +1,13 @@
 package es.uniovi.raul.merge.validation;
 
-import es.uniovi.raul.merge.cli.Arguments;
-import es.uniovi.raul.merge.debug.Debug;
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.*;
+import es.uniovi.raul.merge.cli.Arguments;
+import es.uniovi.raul.merge.debug.Debug;
 
 /**
  * Validates inputs used by the merge process.
@@ -17,15 +17,15 @@ public final class RepositoryValidator {
     /**
      * Validates CLI arguments by checking both repository paths and the initial commit message.
      *
-     * It is a shorthand for {@link #validate(String, String, String)} that extracts the relevant fields from the arguments object.
+     * It is a shorthand for {@link #validateArguments(String, String, String)} that extracts the relevant fields from the arguments object.
      *
      * @param arguments the arguments to validate
-     * @return a validation result
+     * @return a list of error messages (empty if valid)
      */
-    public static ValidationResult validate(Arguments arguments) {
+    public static List<String> validate(Arguments arguments) {
         Debug.notNull(arguments, "arguments");
 
-        return validate(arguments.initialRepositoryPath,
+        return validateArguments(arguments.initialRepositoryPath,
                 arguments.solutionRepositoryPath,
                 arguments.initialCommitMessage);
     }
@@ -40,95 +40,86 @@ public final class RepositoryValidator {
      * @param initialPath    the path to the initial repository
      * @param solutionPath   the path to the solution repository
      * @param initialMessage the initial commit message
-     * @return a validation result
+     * @return a list of error messages (empty if valid)
      */
-    public static ValidationResult validate(String initialPath, String solutionPath, String initialMessage) {
+    public static List<String> validateArguments(String initialPath, String solutionPath, String initialMessage) {
 
         Debug.notNull(initialPath, solutionPath, initialMessage);
 
         var errors = new ArrayList<String>();
 
-        validateRepositoryPath(initialPath, "Initial repository", errors);
-        validateRepositoryPath(solutionPath, "Solution repository", errors);
+        errors.addAll(validateRepository(initialPath, "Initial repository"));
+        errors.addAll(validateRepository(solutionPath, "Solution repository"));
 
         var initialNormalized = Path.of(initialPath).toAbsolutePath().normalize();
         var solutionNormalized = Path.of(solutionPath).toAbsolutePath().normalize();
         if (initialNormalized.equals(solutionNormalized))
             errors.add("Initial and solution repositories must be different paths");
 
-        validateCommitMessage(initialMessage, "Commit message", errors);
+        errors.addAll(validateCommitMessage(initialMessage));
 
-        if (errors.isEmpty())
-            return new ValidationResult(true, List.of());
-
-        return new ValidationResult(false, errors);
+        return errors;
     }
 
     /**
      * Checks the path exists, is a directory, contains a '.git' directory, and has at least one commit.
      *
-     * @param pathString the path to validate
-     * @param label      a label for error messages
-     * @return a validation result
+     * @param repositoryPath the path to validate
+     * @param repositoryLabel      a label for error messages
+     * @return a list of error messages (empty if valid)
      */
-    public static ValidationResult validateRepositoryPath(String pathString, String label) {
-        var errors = new ArrayList<String>();
-        validateRepositoryPath(pathString, label, errors);
-        if (errors.isEmpty())
-            return new ValidationResult(true, List.of());
-        return new ValidationResult(false, errors);
-    }
+    public static List<String> validateRepository(String repositoryPath, String repositoryLabel) {
+        List<String> errors = new ArrayList<>();
 
-    /**
-     * Checks the repository path exists, is a directory, contains a '.git' directory, and has at least one commit.
-     *
-     * @param pathString the path to validate
-     * @param label      a label for error messages
-     * @param errors     list to accumulate errors
-     */
-    private static void validateRepositoryPath(String pathString, String label, ArrayList<String> errors) {
-
-        if (pathString == null || pathString.isBlank()) {
-            errors.add(label + " path cannot be empty");
-            return;
+        if (repositoryPath == null || repositoryPath.isBlank()) {
+            errors.add(repositoryLabel + " path cannot be empty");
+            return errors;
         }
 
-        var path = Path.of(pathString);
+        var path = Path.of(repositoryPath);
 
         if (!Files.exists(path)) {
-            errors.add(label + " path does not exist: " + pathString);
-            return;
+            errors.add(repositoryLabel + " path does not exist: " + repositoryPath);
+            return errors;
         }
 
         if (!Files.isDirectory(path)) {
-            errors.add(label + " path is not a directory: " + pathString);
-            return;
+            errors.add(repositoryLabel + " path is not a directory: " + repositoryPath);
+            return errors;
         }
 
         var gitDir = path.resolve(".git");
         if (!Files.exists(gitDir)) {
-            errors.add(label + " does not contain a .git directory: " + pathString);
-            return;
+            errors.add(repositoryLabel + " does not contain a .git directory: " + repositoryPath);
+            return errors;
         }
 
         if (!Files.isDirectory(gitDir)) {
-            errors.add(label + " .git is not a directory: " + pathString);
-            return;
+            errors.add(repositoryLabel + " .git is not a directory: " + repositoryPath);
+            return errors;
         }
 
         if (!hasCommits(path))
-            errors.add(label + " has no commits (HEAD is undefined): " + pathString);
+            errors.add(repositoryLabel + " has no commits (HEAD is undefined): " + repositoryPath);
+
+        return errors;
     }
 
     // Validates a commit message by checking it is non-empty and does not contain newlines.
-    private static void validateCommitMessage(String message, String label, ArrayList<String> errors) {
-        if (message == null || message.isBlank()) {
-            errors.add(label + " cannot be empty");
-            return;
-        }
+    // Returns a list of error messages (empty if valid).
+    private static List<String> validateCommitMessage(String message) {
+        Debug.notNull(message, "message");
+
+        var errors = new ArrayList<String>();
+
+        if (message.isBlank())
+            errors.add("Commit message cannot be blank");
 
         if (message.contains("\n") || message.contains("\r"))
-            errors.add(label + " cannot contain newlines");
+            errors.add("Commit message cannot contain newlines");
+
+        return errors;
+
     }
 
     // Checks whether the repository has at least one commit

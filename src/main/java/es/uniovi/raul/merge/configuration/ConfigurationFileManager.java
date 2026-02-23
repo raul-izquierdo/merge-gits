@@ -78,10 +78,10 @@ public class ConfigurationFileManager {
 
             var arguments = new Arguments(initialRepo, workingDirectory.toString(), message);
 
-            ValidationResult validationResult = RepositoryValidator.validate(arguments);
-            if (!validationResult.valid()) {
+            var errors = RepositoryValidator.validate(arguments);
+            if (!errors.isEmpty()) {
                 System.err.println("\n[Errors in configuration file " + configFilename + ":]");
-                for (var error : validationResult.errors())
+                for (var error : errors)
                     System.err.println("  - " + error);
                 System.err.println();
                 return Optional.empty();
