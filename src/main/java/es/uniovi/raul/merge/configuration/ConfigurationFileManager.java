@@ -22,7 +22,7 @@ public class ConfigurationFileManager {
      * Saves configuration in the specified directory.
      *
     * @param workingDirectory the directory where the properties file should be saved (solution repository)
-    * @param initialRepository path to the initial repository
+    * @param initialRepository path to the initial repository (absolute path)
     * @param initialMessage commit message
     * @return true if configuration was saved successfully
      */
@@ -31,7 +31,9 @@ public class ConfigurationFileManager {
         try {
             Path configPath = workingDirectory.resolve(configFilename);
             Properties properties = new Properties();
-            properties.setProperty(INITIAL_REPO_KEY, initialRepository);
+
+            // Convert absolute path to relative (or fallback to absolute if on different drives)
+            properties.setProperty(INITIAL_REPO_KEY, makeRelative(workingDirectory, Paths.get(initialRepository)));
             properties.setProperty(MESSAGE_KEY, initialMessage);
 
             try (var output = Files.newOutputStream(configPath, CREATE, TRUNCATE_EXISTING)) {
@@ -76,7 +78,9 @@ public class ConfigurationFileManager {
                 return Optional.empty();
             }
 
-            var arguments = new Arguments(initialRepo, workingDirectory.toString(), message);
+            // Resolve relative path to absolute path
+            String resolvedInitialRepo = resolveIfRelative(workingDirectory, initialRepo);
+            var arguments = new Arguments(resolvedInitialRepo, workingDirectory.toString(), message);
 
             var errors = RepositoryValidator.validate(arguments);
             if (!errors.isEmpty()) {
@@ -94,4 +98,49 @@ public class ConfigurationFileManager {
         }
     }
 
+    /**
+    * Converts the initialRepository absolute path to a path relative to the solution repository directory.
+    * If the paths are on different drives/partitions, returns the absolute path as a fallback.
+    * <p>
+    * Example:
+    * - solutionRepoPath: /home/user/solution-repo
+    * - initialRepoPath: /home/user/initial-repo
+    * Result: ../initial-repo
+    *
+    * @param solutionRepoPath the solution repository directory path
+    * @param initialRepoPath the initial repository directory path
+    * @return the relative path from solutionRepoPath to initialRepoPath, or the absolute path as fallback
+    */
+    private static String makeRelative(Path solutionRepoPath, Path initialRepoPath) {
+        try {
+            return solutionRepoPath.relativize(initialRepoPath).toString();
+        } catch (IllegalArgumentException e) {
+            // Paths are on different drives/partitions on Windows, fall back to absolute path
+            return initialRepoPath.toString();
+        }
+    }
+
+    /**
+     * Resolves a path that might be relative to the solution repository directory.
+     * If the path is relative, it is resolved against the solutionRepoPath.
+     * If the path is absolute, it is returned as-is.
+     * <p>
+     * Example:
+     * - solutionRepoPath: /home/user/solution-repo
+     * - pathString: ../initial-repo
+     * Result: /home/user/initial-repo
+     *
+     * @param solutionRepoPath the solution repository directory path
+     * @param pathString the path string (may be relative or absolute)
+     * @return an absolute path
+     */
+    private static String resolveIfRelative(Path solutionRepoPath, String pathString) {
+        Path path = Paths.get(pathString);
+        if (path.isAbsolute())
+            return pathString;
+
+        // Path is relative; resolve it against the solution repository directory
+        Path resolvedPath = solutionRepoPath.resolve(path);
+        return resolvedPath.toString();
+    }
 }
