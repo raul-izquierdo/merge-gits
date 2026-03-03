@@ -3,12 +3,13 @@ package es.uniovi.raul.merge.validation;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.file.*;
+import java.util.Map;
 
-import org.eclipse.jgit.lib.RepositoryBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import es.uniovi.raul.merge.cli.Arguments;
+import es.uniovi.raul.merge.git.GitTestHelper;
 
 /**
  * Tests for RepositoryValidator.
@@ -22,39 +23,62 @@ final class RepositoryValidatorTest {
     }
 
     @Test
-    void validateCommitMessageWithNullMessageThrowsException() {
-        assertThrows(Exception.class, () -> RepositoryValidator.validateArguments("initial", "solution", null));
+    void validateCommitMessageWithNullMessageReturnsInvalid(@TempDir Path tempDir) throws Exception {
+        var initialRepository = GitTestHelper.createTestRepository(tempDir.resolve("initial"), Map.of("a.txt", "a"));
+        var solutionRepository = GitTestHelper.createTestRepository(tempDir.resolve("solution"), Map.of("b.txt", "b"));
+
+        var errors = RepositoryValidator.validateArguments(initialRepository.toString(), solutionRepository.toString(),
+                null);
+
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.stream().anyMatch(e -> e.toLowerCase().contains("blank")));
     }
 
     @Test
-    void validateCommitMessageEmptyStringThrowsException() {
-        assertThrows(IllegalArgumentException.class,
-                () -> RepositoryValidator.validateArguments("initial", "solution", ""));
+    void validateCommitMessageEmptyStringReturnsInvalid(@TempDir Path tempDir) throws Exception {
+        var initialRepository = GitTestHelper.createTestRepository(tempDir.resolve("initial"), Map.of("a.txt", "a"));
+        var solutionRepository = GitTestHelper.createTestRepository(tempDir.resolve("solution"), Map.of("b.txt", "b"));
+
+        var errors = RepositoryValidator.validateArguments(initialRepository.toString(), solutionRepository.toString(),
+                "");
+
+        assertFalse(errors.isEmpty());
+        assertTrue(errors.stream().anyMatch(e -> e.toLowerCase().contains("blank")));
     }
 
     @Test
-    void validateCommitMessageWithNewlineReturnsInvalid() {
-        var errors = RepositoryValidator.validateArguments("initial", "solution", "message\nwith newline");
+    void validateCommitMessageWithNewlineReturnsInvalid(@TempDir Path tempDir) throws Exception {
+        var initialRepository = GitTestHelper.createTestRepository(tempDir.resolve("initial"), Map.of("a.txt", "a"));
+        var solutionRepository = GitTestHelper.createTestRepository(tempDir.resolve("solution"), Map.of("b.txt", "b"));
+
+        var errors = RepositoryValidator.validateArguments(initialRepository.toString(), solutionRepository.toString(),
+                "message\nwith newline");
 
         assertFalse(errors.isEmpty());
         assertTrue(errors.stream().anyMatch(e -> e.toLowerCase().contains("newline")));
     }
 
     @Test
-    void validateCommitMessageWithCarriageReturnReturnsInvalid() {
-        var errors = RepositoryValidator.validateArguments("initial", "solution", "message\rcarriage");
+    void validateCommitMessageWithCarriageReturnReturnsInvalid(@TempDir Path tempDir) throws Exception {
+        var initialRepository = GitTestHelper.createTestRepository(tempDir.resolve("initial"), Map.of("a.txt", "a"));
+        var solutionRepository = GitTestHelper.createTestRepository(tempDir.resolve("solution"), Map.of("b.txt", "b"));
+
+        var errors = RepositoryValidator.validateArguments(initialRepository.toString(), solutionRepository.toString(),
+                "message\rcarriage");
 
         assertFalse(errors.isEmpty());
         assertTrue(errors.stream().anyMatch(e -> e.toLowerCase().contains("newline")));
     }
 
     @Test
-    void validateCommitMessageValidReturnsValid() {
-        var errors = RepositoryValidator.validateRepository("initial", "Initial repo");
+    void validateCommitMessageValidReturnsValid(@TempDir Path tempDir) throws Exception {
+        var initialRepository = GitTestHelper.createTestRepository(tempDir.resolve("initial"), Map.of("a.txt", "a"));
+        var solutionRepository = GitTestHelper.createTestRepository(tempDir.resolve("solution"), Map.of("b.txt", "b"));
 
-        // This will be invalid because path doesn't exist, but no newline error
-        if (!errors.isEmpty())
-            assertTrue(errors.stream().noneMatch(e -> e.toLowerCase().contains("newline")));
+        var errors = RepositoryValidator.validateArguments(initialRepository.toString(), solutionRepository.toString(),
+                "valid message");
+
+        assertTrue(errors.isEmpty());
     }
 
     @Test
@@ -123,30 +147,10 @@ final class RepositoryValidatorTest {
 
     @Test
     void validateRepositoryPathWithValidGitRepoReturnsValid(@TempDir Path tempDir) throws Exception {
-        var gitDir = tempDir.resolve(".git");
-        var repo = new RepositoryBuilder()
-                .setGitDir(gitDir.toFile())
-                .setBare()
-                .build();
-
-        try {
-            // Create an initial commit
-            var refUpdate = repo.updateRef("refs/heads/main");
-            refUpdate.setNewObjectId(org.eclipse.jgit.lib.ObjectId.zeroId());
-
-            repo.close();
-            repo = new RepositoryBuilder()
-                    .setGitDir(gitDir.toFile())
-                    .build();
-        } finally {
-            repo.close();
-        }
+        GitTestHelper.createTestRepository(tempDir, Map.of("a.txt", "a"));
 
         var errors = RepositoryValidator.validateRepository(tempDir.toString(), "Test repo");
-
-        if (errors.isEmpty()) {
-            assertTrue(errors.isEmpty());
-        }
+        assertTrue(errors.isEmpty());
     }
 
     @Test
