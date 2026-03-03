@@ -44,12 +44,12 @@ public final class RepositoryValidator {
      */
     public static List<String> validateArguments(String initialPath, String solutionPath, String initialMessage) {
 
-        Debug.notNull(initialPath, solutionPath, initialMessage);
-
         var errors = new ArrayList<String>();
 
         errors.addAll(validateRepository(initialPath, "Initial repository"));
         errors.addAll(validateRepository(solutionPath, "Solution repository"));
+        if (!errors.isEmpty())
+            return errors;
 
         var initialNormalized = Path.of(initialPath).toAbsolutePath().normalize();
         var solutionNormalized = Path.of(solutionPath).toAbsolutePath().normalize();
@@ -108,12 +108,13 @@ public final class RepositoryValidator {
     // Validates a commit message by checking it is non-empty and does not contain newlines.
     // Returns a list of error messages (empty if valid).
     private static List<String> validateCommitMessage(String message) {
-        Debug.notNull(message, "message");
 
         var errors = new ArrayList<String>();
 
-        if (message.isBlank())
+        if (message == null || message.isBlank()) {
             errors.add("Commit message cannot be blank");
+            return errors;
+        }
 
         if (message.contains("\n") || message.contains("\r"))
             errors.add("Commit message cannot contain newlines");
