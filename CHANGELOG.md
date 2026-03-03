@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0](https://github.com/raul-izquierdo/merge-gits/compare/v1.1.1...v1.2.0) - 2026/03/03
+
+### Added
+
+- The configuration file now stores repository paths as relative to the solution repository, improving portability across different machines and directory structures. If the initial repository is on a different drive, it will be stored as an absolute path.
+
+### Changed
+
+- ui: Update user prompt for proceeding with merge to clarify options
+
+### Fixed
+
+- fix: Improve validation logic for repository paths and commit messages
+- fix: Add location info in illegal arguments detection
+
 ## [1.1.1](https://github.com/raul-izquierdo/merge-gits/compare/v1.1.0...v1.1.1) - 2026/02/23
 
 ### Fixed
