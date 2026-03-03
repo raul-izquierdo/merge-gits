@@ -1,7 +1,6 @@
 # Project specific files
 
-get-intial.bat
-get-initial.sh
+merge-gits.properties
 
 # Visual Studio Code
 
