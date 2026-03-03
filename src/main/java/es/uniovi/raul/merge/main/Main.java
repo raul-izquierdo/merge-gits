@@ -141,8 +141,8 @@ public class Main {
     private static boolean askUserToProceed() {
         System.out.print("""
                 Do you want to proceed with the current branches?
-                  [Y]es - Continue with the merge
-                  [N]o  - Abort (you can checkout different branches and run the program again)
+                  [y]es - Continue with the merge
+                  [N]o / Enter - Abort (you can checkout different branches and run the program again)
                 Your choice: """);
 
         var input = new Scanner(System.in).nextLine().trim().toLowerCase();
