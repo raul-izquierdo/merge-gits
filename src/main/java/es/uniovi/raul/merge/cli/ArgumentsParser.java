@@ -71,9 +71,6 @@ public final class ArgumentsParser {
             System.err.println(format("%n[Error] %s%n", ex.getMessage()));
             picocli.usage(err);
             return Optional.empty();
-        } catch (IllegalArgumentException ex) {
-            err.println(format("%n[Validation Error] %s%n", ex.getMessage()));
-            return Optional.empty();
         }
     }
 
