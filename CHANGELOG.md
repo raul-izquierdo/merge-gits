@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0](https://github.com/raul-izquierdo/merge-gits/compare/v1.2.0...v1.3.0) - 2026/03/07
+
+
+### Changed
+
+- The solution code is left unstaged after the initial commit (in previous versions, it was staged but not committed). This allows users to review the changes before committing, providing more control over the commit process.
+
 ## [1.2.0](https://github.com/raul-izquierdo/merge-gits/compare/v1.1.1...v1.2.0) - 2026/03/03
 
 ### Added
