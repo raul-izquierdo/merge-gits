@@ -3,9 +3,11 @@ package es.uniovi.raul.merge.git;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
+import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.FileMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -181,6 +183,34 @@ final class GitManagerTest {
         GitManager.resetAndCreateInitialCommit(tempDir, initialFiles, "msg", "master", progressMessages::add);
 
         assertTrue(progressMessages.size() > 0);
+    }
+
+    @Test
+    void normalizeIndexToHeadClearsStagedEntriesKeepingWorkingTree(@TempDir Path tempDir) throws Exception {
+        GitTestHelper.createTestRepository(tempDir, Map.of("solution.txt", "solution code"));
+
+        var initialFiles = Map.of(
+                "exercise.txt",
+                new GitManager.FileEntry("exercise code".getBytes(StandardCharsets.UTF_8), FileMode.REGULAR_FILE));
+
+        GitManager.resetAndCreateInitialCommit(tempDir, initialFiles, "initial", "master", msg -> {
+        });
+
+        try (var git = Git.open(tempDir.toFile())) {
+            git.add().addFilepattern(".").call();
+
+            var stagedStatus = git.status().call();
+            assertTrue(stagedStatus.getAdded().contains("solution.txt"));
+
+            GitManager.resetIndexToHead(tempDir);
+
+            var finalStatus = git.status().call();
+            assertTrue(finalStatus.getAdded().isEmpty());
+            assertTrue(finalStatus.getChanged().isEmpty());
+            assertTrue(finalStatus.getRemoved().isEmpty());
+            assertTrue(finalStatus.getUntracked().contains("solution.txt"));
+            assertTrue(Files.exists(tempDir.resolve("solution.txt")));
+        }
     }
 
     @Test

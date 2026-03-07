@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Consumer;
 
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.*;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
@@ -184,6 +185,33 @@ public final class GitManager {
             var headUpdate = repository.updateRef("HEAD");
             headUpdate.link("refs/heads/" + branchName);
 
+        } finally {
+            repository.close();
+        }
+    }
+
+    /**
+     * Aligns the staging area with HEAD while preserving working tree files.
+     * Useful after ref rewrites when previous staged entries must be cleared.
+     *
+     * @param repositoryPath the path to the repository
+     * @throws IOException if an error occurs updating the index
+     */
+    public static void resetIndexToHead(Path repositoryPath) throws IOException {
+        Debug.notNull(repositoryPath);
+
+        var gitDir = repositoryPath.resolve(".git").toFile();
+        var repository = new FileRepositoryBuilder()
+                .setGitDir(gitDir)
+                .build();
+
+        try (var git = new org.eclipse.jgit.api.Git(repository)) {
+            git.reset()
+                    .setMode(org.eclipse.jgit.api.ResetCommand.ResetType.MIXED)
+                    .setRef("HEAD")
+                    .call();
+        } catch (GitAPIException exception) {
+            throw new IOException("Failed to normalize index to HEAD", exception);
         } finally {
             repository.close();
         }

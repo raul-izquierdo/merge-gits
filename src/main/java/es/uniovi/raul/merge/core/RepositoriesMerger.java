@@ -1,5 +1,7 @@
 package es.uniovi.raul.merge.core;
 
+import static es.uniovi.raul.merge.git.GitManager.*;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.function.Consumer;
@@ -39,12 +41,14 @@ public class RepositoriesMerger {
         final var initialFiles = GitManager.readFilesFromHead(initialPath);
 
         progressReporter.accept("Resetting repository and creating initial commit...");
-        GitManager.resetAndCreateInitialCommit(
+        resetAndCreateInitialCommit(
                 solutionPath,
                 initialFiles,
                 initialMessage,
                 branchName,
                 progressReporter);
+
+        resetIndexToHead(solutionPath);
 
         progressReporter.accept("Merge completed. Solution files are unstaged and ready to commit.");
     }
