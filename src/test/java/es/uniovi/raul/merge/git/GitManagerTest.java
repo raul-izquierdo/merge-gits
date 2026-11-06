@@ -3,8 +3,7 @@ package es.uniovi.raul.merge.git;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.file.*;
 import java.util.Map;
 
 import org.eclipse.jgit.api.Git;
@@ -17,6 +16,27 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests Git operations including reading files from HEAD and creating commits using temporary Git repositories.
  */
 final class GitManagerTest {
+
+    @Test
+    void detectsUncommittedChangesAndIgnoresIgnoredFiles(@TempDir Path tempDir) throws Exception {
+        GitTestHelper.createTestRepository(tempDir, Map.of("file.txt", "content", ".gitignore", "ignored.txt\n"));
+
+        Files.writeString(tempDir.resolve("ignored.txt"), "ignored");
+        assertFalse(GitManager.hasUncommittedChanges(tempDir));
+
+        Files.writeString(tempDir.resolve("file.txt"), "modified");
+        assertTrue(GitManager.hasUncommittedChanges(tempDir));
+
+        try (var git = Git.open(tempDir.toFile())) {
+            git.add().addFilepattern("file.txt").call();
+            assertTrue(GitManager.hasUncommittedChanges(tempDir));
+            git.commit().setMessage("Update").setAuthor("Test User", "test@example.com").call();
+        }
+        assertFalse(GitManager.hasUncommittedChanges(tempDir));
+
+        Files.writeString(tempDir.resolve("new.txt"), "untracked");
+        assertTrue(GitManager.hasUncommittedChanges(tempDir));
+    }
 
     @Test
     void readFilesFromHeadWithSimpleRepository(@TempDir Path tempDir) throws Exception {

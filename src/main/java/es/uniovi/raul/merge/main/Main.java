@@ -27,6 +27,10 @@ public class Main {
 
         Arguments arguments = optionalArguments.get();
 
+        if (!checkForUncommittedChanges(Path.of(arguments.initialRepositoryPath),
+                System.err::println))
+            System.exit(1);
+
         if (!confirmBranchesToUse(arguments, System.out::println))
             System.exit(1);
 
@@ -42,6 +46,23 @@ public class Main {
         } catch (Exception exception) {
             System.err.println("\nError during merge: " + exception.getMessage());
             System.exit(2);
+        }
+    }
+
+    static boolean checkForUncommittedChanges(Path repositoryPath, Consumer<String> reporter) {
+        try {
+            if (GitManager.hasUncommittedChanges(repositoryPath)) {
+                reporter.accept(String.format(
+                        "Error: Repository \"%s\" has uncommitted or untracked changes. "
+                                + "Commit them before running the merge.",
+                        repositoryPath));
+                return false;
+            }
+            return true;
+        } catch (Exception exception) {
+            reporter.accept(String.format("Error checking status of repository \"%s\": %s",
+                    repositoryPath, exception.getMessage()));
+            return false;
         }
     }
 

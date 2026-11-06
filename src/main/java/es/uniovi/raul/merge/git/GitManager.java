@@ -118,6 +118,21 @@ public final class GitManager {
     }
 
     /**
+     * Checks whether the repository has uncommitted or untracked changes.
+     *
+     * @param repositoryPath the path to the repository
+     * @return true if the repository has changes not present in HEAD
+     * @throws IOException if the repository status cannot be read
+     */
+    public static boolean hasUncommittedChanges(Path repositoryPath) throws IOException {
+        try (var git = org.eclipse.jgit.api.Git.open(repositoryPath.toFile())) {
+            return !git.status().call().isClean();
+        } catch (GitAPIException exception) {
+            throw new IOException("Failed to check repository status", exception);
+        }
+    }
+
+    /**
      * Lists all branch names in the repository.
      *
      * @param repositoryPath the path to the repository

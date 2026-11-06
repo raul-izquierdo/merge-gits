@@ -31,6 +31,8 @@ Note that the tool does not make the second commit (the solution one). Although 
 
 It should be clear that the only thing this tool modifies is the ".git" folder of the solution repository.
 
+The initial repository must have no staged, unstaged, or untracked changes. Commit or remove them before running the merge; ignored files do not prevent it.
+
 ## Usage
 
 ### 1. **Command Line Arguments** (Highest Priority)
