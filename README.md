@@ -27,11 +27,11 @@ This tool aims to automate this process. Each time it is executed:
 
 This way, once the differences have been reviewed, you only need to make a commit in the solution repository to have the evolution of the code from the initial code to the solution.
 
-Note that the tool does not make the second commit (the solution one). Although the original version did, it now leaves the solution in the staging area so the user can review the changes before making the commit.
+Note that the tool **does not make the second commit** (the solution one). Although the original version did, it now leaves the solution in the staging area so the user can review the changes before making the commit.
 
 It should be clear that the only thing this tool modifies is the ".git" folder of the solution repository.
 
-The initial repository must have no staged, unstaged, or untracked changes. Commit or remove them before running the merge; ignored files do not prevent it.
+**NOTE:** The initial repository must have no staged, unstaged, or untracked changes. Commit or remove them before running the merge; ignored files do not prevent it.
 
 ## Usage
 
