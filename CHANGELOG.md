@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0](https://github.com/raul-izquierdo/merge-gits/compare/v1.3.0...v1.4.0) - 2026/11/06
+
+### BREAKING CHANGES
+
+
+### Added
+
+- Checks if the initial repository has uncommitted changes before merging. If uncommitted changes are detected, the merge process is aborted and an error message is displayed. This ensures that the initial repository is in a clean state before proceeding with the merge.
+
+### Changed
+
+- Update README to clarify commit behavior and add emphasis on repository state
+
 ## [1.3.0](https://github.com/raul-izquierdo/merge-gits/compare/v1.2.0...v1.3.0) - 2026/03/07
 
 
